@@ -1,0 +1,33 @@
+# Development dependencies
+
+# Include production dependencies
+-r requirements.txt
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.1.0
+pytest-mock>=3.11.1
+faker>=19.6.0
+
+# Code Quality
+black>=23.7.0
+ruff>=0.0.285
+mypy>=1.5.0
+bandit>=1.7.5
+
+# Pre-commit
+pre-commit>=3.3.3
+
+# Documentation
+mkdocs>=1.5.2
+mkdocs-material>=9.2.7
+mkdocstrings[python]>=0.23.0
+
+# Utilities
+ipython>=8.14.0
+ipdb>=0.13.13
+
+# Type stubs
+types-requests>=2.31.0
+types-python-dateutil>=2.8.19

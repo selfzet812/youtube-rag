@@ -1,0 +1,58 @@
+# Production-ready Dockerfile for YouTube RAG Assistant
+# Multi-stage build for smaller image size
+
+# Build stage
+FROM python:3.11-slim as builder
+
+WORKDIR /build
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install dependencies to /install
+RUN pip install --no-cache-dir --prefix=/install --no-warn-script-location \
+    -r requirements.txt
+
+# Runtime stage
+FROM python:3.11-slim
+
+LABEL maintainer="YouTube RAG Assistant Team"
+LABEL description="AI-powered Telegram bot for YouTube video Q&A"
+LABEL version="1.1.0"
+
+# Create app user
+RUN useradd -m -u 1000 -s /bin/bash appuser
+
+WORKDIR /app
+
+# Copy installed dependencies from builder
+COPY --from=builder /install /usr/local
+
+# Copy application code
+COPY --chown=appuser:appuser rag_engine_optimized.py .
+COPY --chown=appuser:appuser main_optimized.py .
+COPY --chown=appuser:appuser .env.example .env.example
+
+# Create logs directory
+RUN mkdir -p logs && chown appuser:appuser logs
+
+# Switch to non-root user
+USER appuser
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import sys; sys.exit(0)"
+
+# Set environment
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    ENVIRONMENT=production
+
+# Run application
+CMD ["python", "main_optimized.py"]
